@@ -1,0 +1,38 @@
+/* Aviso de privacidad (componentes/AvisoPrivacidad.tsx): barra fija abajo, igual en todas las pantallas.
+   Su alto se guarda en --alto-aviso (base.css) para que nada quede tapado. */
+
+.aviso-privacidad {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1040; /* sobre la cortina, debajo de las ventanas de Bootstrap (1050) */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 12px 48px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+  background: #0C1A48;
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 30%);
+  color: #fff;
+  font-family: var(--ff-portada);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.aviso-privacidad p { margin: 0; }
+.aviso-privacidad__texto { flex: 1 1 280px; min-width: 0; }
+.aviso-privacidad__detalles { max-height: 45vh; margin-top: 8px; overflow-y: auto; }
+.aviso-privacidad__detalles p + p { margin-top: 6px; }
+.aviso-privacidad button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; }
+.aviso-privacidad button:focus-visible { outline: 3px solid #FFD35C; outline-offset: 2px; }
+.aviso-privacidad .aviso-privacidad__enlace { padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.aviso-privacidad__botones { display: flex; gap: 8px; }
+.aviso-privacidad__botones button { min-height: 44px; padding: 0 18px; border: 1px solid currentColor; border-radius: 10px; }
+.aviso-privacidad__botones button:hover { background: rgb(255 255 255 / 10%); }
+
+@media (max-width: 700px) {
+  .aviso-privacidad { padding: 12px 20px; }
+  .aviso-privacidad__botones { flex: 1 0 100%; }
+  .aviso-privacidad__botones button { flex: 1; }
+}

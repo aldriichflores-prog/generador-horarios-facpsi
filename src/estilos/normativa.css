@@ -1,0 +1,47 @@
+/* Ventana "Normativa y créditos" (componentes/Normativa.tsx). Usa los colores y botones de espacio.css. */
+
+.normativa { overflow: hidden; border: 0; border-radius: 16px; background: #fff; color: var(--tinta); font-size: 14px; line-height: 1.5; }
+
+/* ---------- Encabezado ---------- */
+.normativa__cabeza { display: flex; flex: none; align-items: center; gap: 14px; padding: 16px 14px 16px 24px; background: var(--noche); color: #fff; }
+.normativa__cabeza > i { color: var(--oro); font-size: 24px; }
+.normativa__cabeza > div { flex: 1; min-width: 0; }
+.normativa__cabeza h2 { font-size: 24px; line-height: 1.15; }
+.normativa__cabeza p { margin-top: 4px; color: #c9d4f7; }
+.normativa__cerrar { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; }
+.normativa__cerrar:hover { background: rgb(255 255 255 / 12%); }
+.espacio .normativa__cabeza .normativa__cerrar { font-size: 18px; }
+.espacio .normativa__cabeza .normativa__cerrar:focus-visible { outline-color: var(--oro); }
+
+/* ---------- Contenido: lo único que se desplaza ---------- */
+.normativa__cuerpo { padding: 20px 24px 8px; overscroll-behavior: contain; }
+.normativa__creditos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.normativa__dato { display: flex; flex-direction: column; padding: 16px 18px; border-radius: 14px; background: #6fb1ff; color: #040e2e; }
+.normativa__dato:last-child { background: #f2be3a; }
+.normativa__dato > * { display: block; }
+.normativa__dato-nombre { font-weight: 600; }
+.normativa__dato-valor { font-family: var(--ff-portada); font-size: 56px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+
+.normativa__regla { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.normativa__regla h3 { margin-bottom: 4px; font-size: 17px; line-height: 1.3; }
+.normativa__regla strong { font-weight: 700; }
+.normativa__regla .normativa__nota { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--azul-claro); }
+.normativa__nota a { color: var(--azul); font-weight: 600; text-underline-offset: 3px; }
+
+/* ---------- Pie ---------- */
+.normativa__pie { display: flex; flex: none; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px 24px 16px; border-top: 1px solid var(--linea); }
+.normativa__pie small { margin-bottom: 4px; font-weight: 600; }
+.normativa__pie a { color: var(--tinta); text-decoration: none; }
+.normativa__pie a:hover { background: #edf1f7; }
+
+/* ---------- Celular: sube desde abajo ---------- */
+@media (max-width: 767.98px) {
+  #modalReglas .modal-dialog { display: flex; align-items: flex-end; width: 100%; max-width: none; height: calc(100% - var(--alto-aviso)); margin: 0; }
+  #modalReglas.fade .modal-dialog { transform: translateY(100%); }
+  #modalReglas.show .modal-dialog { transform: none; }
+  #modalReglas .normativa { max-height: min(90dvh, 100%); border-radius: 18px 18px 0 0; }
+  .normativa__cabeza { gap: 10px; padding: 12px 8px 12px 16px; }
+  .normativa__cuerpo { padding: 16px 16px 8px; }
+  .normativa__dato { padding: 12px 14px; }
+  .normativa__pie { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+}

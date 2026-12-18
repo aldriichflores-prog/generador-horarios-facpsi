@@ -1,0 +1,57 @@
+# Construye la página con `npm run build` y la publica en GitHub Pages.
+# Corre con cada push a main, a mano, y cuando "Actualizar programas" guarda datos nuevos.
+# Requiere: Settings > Pages > Source = GitHub Actions.
+
+name: Publicar página
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write # publicar en GitHub Pages
+  id-token: write # lo exige GitHub Pages para comprobar quién publica
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main # incluye el commit de datos aunque lo llame otro workflow
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar paquetes
+        run: npm ci
+
+      - name: Construir
+        run: npm run build
+
+      - name: Preparar la publicación
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: publicar
+        uses: actions/deploy-pages@v4

@@ -1,5 +1,10 @@
-
-GENERADOR/
-_backup/
-
+node_modules/
+dist/
 .vscode/
+.env*
+
+# Recolección: datos privados y archivos temporales
+!.env.ejemplo
+recoleccion/crudo/
+recoleccion/salida/
+__pycache__/

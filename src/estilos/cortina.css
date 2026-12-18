@@ -1,0 +1,65 @@
+/* Cortina entre la portada, los modos y los programas (componentes/Cortina.tsx). Solo se anima transform.
+   Cubrir: 180 ms de escalonado + 400 ms. Descubrir: lo mismo. Con la pausa, unos 1.2 s. */
+
+.cortina {
+  --radio: 28px;
+  --desde: -100%; /* baja */
+  --hasta: 100%;
+  position: fixed;
+  inset: 0;
+  z-index: 1030; /* sobre el contenido, debajo del aviso de privacidad */
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: 100%;
+  overflow: hidden;
+}
+.cortina--manual { --color: var(--modo-manual); --tinta: var(--modo-manual-tinta); }
+.cortina--auto { --color: var(--modo-auto); --tinta: var(--modo-auto-tinta); }
+/* El borde distingue sus columnas, porque la portada es del mismo azul */
+.cortina--programas { --color: #040E2E; --tinta: #F2BE3A; }
+.cortina--programas .cortina__columna { border-bottom: 4px solid #F2BE3A; }
+.cortina--programas .cortina__nombre { font-size: clamp(22px, 5.4vw, 72px); }
+.cortina--portada { --color: #F2BE3A; --desde: 100%; --hasta: -100%; } /* sube */
+
+.cortina__columna {
+  height: calc(100% + var(--radio)); /* las esquinas quedan fuera cuando cubre */
+  margin-right: -1px; /* sin rendijas entre columnas */
+  border-radius: 0 0 var(--radio) var(--radio);
+  background: var(--color);
+  animation: 400ms calc(var(--orden) * 45ms) both;
+  will-change: transform;
+}
+.cortina--portada .cortina__columna {
+  margin-top: calc(var(--radio) * -1);
+  border-radius: var(--radio) var(--radio) 0 0;
+}
+.cortina--cubre .cortina__columna { animation-name: cortina-cubre; animation-timing-function: cubic-bezier(.5,0,.2,1); }
+.cortina--descubre .cortina__columna { animation-name: cortina-descubre; animation-timing-function: cubic-bezier(.6,0,.4,1); }
+
+/* El nombre entra y sale por detrás de su propia caja */
+.cortina__nombre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  color: var(--tinta);
+  font-family: var(--ff-portada);
+  font-size: clamp(34px, 6vw, 72px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+}
+.cortina__nombre span { display: block; }
+.cortina--cubre .cortina__nombre span { animation: cortina-cubre 230ms 350ms cubic-bezier(.2,.8,.3,1) both; }
+.cortina--descubre .cortina__nombre span { animation: cortina-descubre 170ms cubic-bezier(.6,0,.8,.4) both; }
+
+@keyframes cortina-cubre {
+  from { transform: translateY(var(--desde)); }
+  to { transform: translateY(0); }
+}
+@keyframes cortina-descubre {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--hasta)); }
+}

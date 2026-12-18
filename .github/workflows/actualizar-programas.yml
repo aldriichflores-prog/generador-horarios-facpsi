@@ -1,0 +1,194 @@
+# Actualiza cada semana los programas de servicio social y prácticas desde SIASSyPP.
+# Explicación completa: README.md, sección "Actualización automática".
+
+name: Actualizar programas
+
+on:
+  schedule:
+    - cron: '17 13 * * 1' # lunes 13:17 UTC (7:17 en la Ciudad de México)
+  workflow_dispatch:
+    inputs:
+      solo_probar:
+        description: 'Solo probar conexión (no cambia los datos)'
+        type: boolean
+        default: false
+
+permissions: {} # cada trabajo pide solo lo que usa
+
+concurrency:
+  group: actualizar-programas
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # guardar los datos nuevos en main
+      issues: write # avisar si algo falla
+    outputs:
+      publicar: ${{ steps.guardar.outcome == 'success' && 'si' || 'no' }}
+    env:
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+      TITULO_FALLA: Falló la actualización de programas
+      TITULO_INACTIVO: 'Revisa la actualización de programas: lleva 45 días sin cambios'
+      CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: recoleccion/requirements.txt
+
+      - name: Instalar paquetes
+        id: instalar
+        run: python -m pip install -r recoleccion/requirements.txt 2>&1 | tee "$RUNNER_TEMP/instalar.log"
+
+      - name: Probar conexión con SIASSyPP y Cloudflare
+        id: probar
+        if: ${{ inputs.solo_probar }}
+        env:
+          SIASSYPP_CUENTA: ${{ secrets.SIASSYPP_CUENTA }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SADA_DIRECCION: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          {
+            python recoleccion/programas/recolectar.py --prueba
+            python recoleccion/programas/vectores.py --prueba
+          } 2>&1 | tee "$RUNNER_TEMP/probar.log"
+
+      - name: Preparar los datos publicados
+        id: preparar
+        if: ${{ !inputs.solo_probar }}
+        run: python recoleccion/programas/publicar.py preparar 2>&1 | tee "$RUNNER_TEMP/preparar.log"
+
+      - name: Recolectar programas
+        id: recolectar
+        if: ${{ !inputs.solo_probar }}
+        env:
+          SIASSYPP_CUENTA: ${{ secrets.SIASSYPP_CUENTA }}
+          SADA_DIRECCION: ${{ github.server_url }}/${{ github.repository }}
+        run: python recoleccion/programas/recolectar.py 2>&1 | tee "$RUNNER_TEMP/recolectar.log"
+
+      - name: Calcular vectores
+        id: vectores
+        if: ${{ !inputs.solo_probar }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python recoleccion/programas/vectores.py 2>&1 | tee "$RUNNER_TEMP/vectores.log"
+
+      - name: Validar y copiar a public/programas
+        id: revisar
+        if: ${{ !inputs.solo_probar }}
+        env:
+          SIASSYPP_CUENTA: ${{ secrets.SIASSYPP_CUENTA }}
+        run: python recoleccion/programas/publicar.py revisar 2>&1 | tee "$RUNNER_TEMP/revisar.log"
+
+      - name: Guardar los datos nuevos en main
+        id: guardar
+        if: ${{ !inputs.solo_probar && steps.revisar.outputs.cambio == 'si' }}
+        env:
+          MENSAJE: ${{ steps.revisar.outputs.mensaje }}
+        run: |
+          {
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add public/programas
+            git commit -m "$MENSAJE"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          } 2>&1 | tee "$RUNNER_TEMP/guardar.log"
+
+      - name: Borrar las páginas descargadas
+        if: ${{ always() }}
+        run: rm -rf recoleccion/crudo recoleccion/salida
+
+      - name: Avisar la falla en un issue
+        if: ${{ failure() }}
+        env:
+          SIASSYPP_CUENTA: ${{ secrets.SIASSYPP_CUENTA }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          paso='Preparar la corrida'
+          registro=''
+          if [ '${{ steps.instalar.outcome }}' = failure ]; then paso='Instalar paquetes'; registro=instalar
+          elif [ '${{ steps.probar.outcome }}' = failure ]; then paso='Probar conexión'; registro=probar
+          elif [ '${{ steps.preparar.outcome }}' = failure ]; then paso='Preparar los datos publicados'; registro=preparar
+          elif [ '${{ steps.recolectar.outcome }}' = failure ]; then paso='Recolectar programas'; registro=recolectar
+          elif [ '${{ steps.vectores.outcome }}' = failure ]; then paso='Calcular vectores'; registro=vectores
+          elif [ '${{ steps.revisar.outcome }}' = failure ]; then paso='Validar y copiar'; registro=revisar
+          elif [ '${{ steps.guardar.outcome }}' = failure ]; then paso='Guardar los datos nuevos en main'; registro=guardar
+          fi
+          motivo='El registro no explica el motivo. Ábrelo desde el enlace de la corrida.'
+          if [ -n "$registro" ]; then
+            motivo=$(python recoleccion/programas/publicar.py motivo "$RUNNER_TEMP/$registro.log" 2>/dev/null || echo "$motivo")
+          fi
+          cuerpo="$RUNNER_TEMP/cuerpo.md"
+          {
+            echo "**Fecha:** $(date -u '+%Y-%m-%d %H:%M') UTC"
+            echo "**Paso que falló:** $paso"
+            echo
+            echo '**Motivo:**'
+            echo '```'
+            echo "$motivo"
+            echo '```'
+            echo
+            echo "Corrida: $CORRIDA"
+            echo
+            echo 'Los datos publicados no cambiaron. Qué hacer: README.md, sección "Actualización automática".'
+          } > "$cuerpo"
+          numero=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == env.TITULO_FALLA) | .number' | head -n 1)
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body-file "$cuerpo"
+          else
+            gh issue create --title "$TITULO_FALLA" --body-file "$cuerpo"
+          fi
+
+      - name: Cerrar el aviso de falla
+        if: ${{ success() && !inputs.solo_probar }}
+        run: |
+          numero=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == env.TITULO_FALLA) | .number' | head -n 1)
+          if [ -n "$numero" ]; then
+            gh issue close "$numero" --comment "Volvió a funcionar: $CORRIDA"
+          fi
+
+      - name: Avisar si lleva 45 días sin commits
+        if: ${{ always() }}
+        run: |
+          ultimo=$(git log -1 --format=%ct origin/main)
+          dias=$(( ( $(date +%s) - ultimo ) / 86400 ))
+          echo "Último commit en main: hace $dias días."
+          if [ "$dias" -lt 45 ]; then exit 0; fi
+          abierto=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == env.TITULO_INACTIVO) | .number' | head -n 1)
+          if [ -z "$abierto" ]; then
+            gh issue create --title "$TITULO_INACTIVO" --body "GitHub apaga los workflows programados de un repositorio público después de 60 días sin actividad. El último commit en main fue hace $dias días.
+
+          Para evitarlo, haz cualquier commit en main (por ejemplo, una corrección en el README) y cierra este issue. Si el workflow ya se apagó, actívalo en la pestaña Actions > Actualizar programas > Enable workflow.
+
+          Corrida: $CORRIDA"
+          fi
+
+  # Los commits de un workflow no disparan otros workflows: por eso se llama aquí.
+  publicar:
+    needs: actualizar
+    if: ${{ needs.actualizar.outputs.publicar == 'si' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publicar-pagina.yml

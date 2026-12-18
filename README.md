@@ -1,316 +1,164 @@
-Proyecto SADA (Sistema de Apoyo a la Decisión Académica)
-
-Presentación
-
-El proyecto SADA nació de la necesidad de cubrir un espacio ignorado por la administración de la Facultad de Psicología en el proceso de inscripciones.
-Aunque certeramente el sistema de inscripción se remodeló para hacer una IU y UX más accesible y amena, no resolvió el problema de fondo que muchos
-alumnos sufren semestre a semestre: armar un horario compatible con sus intereses, limitados además por la carga cognitiva que implica buscar profesores
-y materias de forma dispersa, sin una herramienta centralizada y fácil de usar.
-
-Objetivo
-
-El Generador de Horarios plantea cubrir una necesidad entre los alumnos: Brindar una plataforma donde los estudiantes puedan explorar de forma eficaz
-y automatizada las opciones de profesores y materias que se ofertan en la Facultad, sin que esa tarea represente una carga adicional que conlleve estrés
-e incertidumbre durante el proceso de inscripción.
-
-1. Generador de Horarios
-
-   1.1 Página de Bienvenida
-
-   La página de bienvenida es un landing page que invita al estudiante a elegir su semestre antes de ingresar al sistema. Las opciones disponibles son:
-   3er Semestre, 5to Semestre, 7to Semestre y Semestre Adicional. Estas opciones corresponden a la oferta académica publicada en la página
-   oficial de horarios de la Facultad para el semestre vigente.
-
-   1.2 Elección de Modos de Uso
-
-   La pantalla presenta dos tarjetas que explican brevemente los dos modos de uso disponibles: Modo Manual y Modo Automático. Cada tarjeta
-   tiene un botón de acceso que lleva directamente al modo correspondiente. Esta presentación doble cumple una función de orientación: El estudiante
-   entiende desde antes de entrar qué camino existe y cuál le conviene según su situación.
-   Al pie de la pantalla se incluye un aviso que aclara que la herramienta es un proyecto estudiantil, sin afiliación ni respaldo oficial de la administración
-   de la Facultad.
-
-   1.3 Espacio de Trabajo
-
-   Al elegir un modo, el sistema transiciona al espacio de trabajo. Este espacio está encabezado por una barra de cabecera que muestra el nombre del
-   proyecto, el semestre vigente (ej. Semestre 2027-1) y un selector desplegable que permite cambiar de semestre en cualquier momento sin salir del
-   sistema.
-   Al cambiar el semestre, el espacio de trabajo se reinicia limpiamente: se borra el horario en construcción y la base de datos de materias
-   se actualiza para mostrar la oferta del semestre recién seleccionado.
-   Inmediatamente debajo del encabezado aparece, cuando corresponde, una alerta informativa específica para el semestre elegido (ver sección 1.4 sobre
-   comportamiento por semestre).
-   Debajo de esa alerta se ubica una barra de instrucciones desplegable que describe visualmente los tres pasos del modo activo. Su diseño permite que
-   se cierre para liberar espacio en pantalla una vez que el estudiante ya conoce el flujo. Esta barra también incluye una sección de "Opciones Avanzadas"
-   que anticipa las herramientas disponibles, funcionando como una guía rápida al inicio y como recordatorio para usuarios que regresan.
-   
-   El espacio de trabajo se divide en dos columnas. La columna izquierda contiene los paneles de selección de materias y actividades extracurriculares.
-   La columna derecha contiene el panel de grupos o profesores disponibles para la materia seleccionada, la tabla o cuadrícula del horario en construcción,
-   y la barra de herramientas principal. Esta división es intencional: guía al usuario de izquierda a derecha en una secuencia lógica de decisiones.
-
-   1.3.1 Modo Manual
-
-   El Modo Manual está pensado para el estudiante que ya tiene una idea clara de qué materias quiere cursar y prefiere construir su horario con control.
-
-   El flujo es lineal y secuencial:
-
-   Paso 1. Elegir materia: El panel izquierdo muestra todas las materias disponibles para el semestre seleccionado, agrupadas por área de conocimiento.
-   Cada área es un acordeón colapsable con un contador de materias disponibles. El estudiante puede buscar directamente por nombre de la materias usando el
-   buscador en la parte superior del panel.
-   Al seleccionar una materia del listado, el panel derecho (panel de grupos) se activa y carga los grupos disponibles para esa materia.
-
-   Paso 2. Seleccionar profesor y grupo: El panel de grupos presenta cada opción como una tarjeta individual que muestra el nombre del profesor,
-   el número de grupo, la clave de la materia, los créditos y el horario completo (días y horas de cada clase). Si el grupo tiene observaciones
-   relevantes, aparece un botón "Ver Obs" que despliega esa información sin abandonar el panel.
-   
-   El estudiante selecciona la tarjeta del grupo de su preferencia y el sistema lo agrega automáticamente al horario en construcción. No hay un botón de
-   confirmación adicional: el clic sobre la tarjeta es la acción de agregar.
-   
-   Detección de traslapes. Cuando el estudiante intenta agregar un grupo cuyo horario choca con una materia ya registrada, el sistema no lo bloquea
-   silenciosamente ni lo agrega sin aviso. En cambio, la tarjeta del grupo conflictivo se resalta visualmente en rojo y aparecen dos botones:
-   "Confirmar Cambio" y "Cancelar". Si el estudiante confirma, el sistema elimina automáticamente la materia en conflicto y registra el nuevo grupo.
-   Si cancela, no ocurre ningún cambio.
-   Esta lógica permite al estudiante tomar una decisión informada sin perder el control de su horario. En el modo visual, los traslapes se señalan con una
-   etiqueta de "TRASLAPE" visible sobre el bloque en la cuadrícula.
-
-   Paso 3. Repetir y visualizar: El estudiante repite el proceso para cada materia que quiera incluir. El horario va creciendo en la tabla inferior
-   de la columna derecha, que muestra materia, grupo, profesor, los días de la semana con su horario y los créditos. El contador de créditos en la
-   barra de herramientas se actualiza en tiempo real e indica si la carga está dentro del rango válido, es insuficiente o excede el máximo permitido.
-   
-
-   1.3.2 Modo Automático
-
-   El Modo Explorador está diseñado para el estudiante que no sabe de antemano qué combinación de materias y profesores cabe sin traslapes, o que quiere
-   explorar todas las posibilidades antes de decidir. En lugar de probar opciones una por una, el estudiante selecciona una variedad materias y profesores
-   que le sirven y el sistema hace el trabajo de encontrar todas las combinaciones válidas.
-   
-   El flujo también es de tres pasos, señalizados visualmente en la barra de instrucciones colapsable:
-   
-   Paso 1: Agregar materias a la Selecciones: El panel izquierdo funciona igual que en Modo Manual: materias agrupadas por área, buscador en tiempo real,
-   acordeones colapsables. Al seleccionar una materia, no se agrega directamente al horario sino a la "Selección de Materias", que es una lista de opciones
-   seleccionadas para la combinación. La materia aparece marcada visualmente en el listado para indicar que ya está en la selección, y un contador  en el
-   panel inferior izquierdo, "Mis Selecciones" muestra cuántas materias están se han seleccionado.
-
-   Paso 2. Seleccionar profesores candidatos: Al hacer clic en una materia del listado, el panel derecho muestra todos los grupos disponibles para
-   esa materia. El estudiante selecciona todos los grupos o profesores que considera aceptables.
-   No es una selección única: se pueden marcar varios grupos de la misma materia. Cada grupo marcado queda registrado como opción válida para esa materia
-   en la combinación.
-   Este paso es lo que le da poder al modo: Si el estudiante acepta cinco profesores para una materia, el sistema explorará combinaciones con los cinco.
-   
-   Paso 3. Generar. El botón "Generar Horarios" desencadena el algoritmo que calcula todas las combinaciones posibles entre los grupos candidatos de
-   cada materia, descartando automáticamente aquellas que presenten traslapes. Las combinaciones válidas se muestran ordenadas en tarjetas en el panel
-   de resultados. Si no existe ninguna combinación sin traslape entre las selecciones actuales, el sistema no devuelve un error genérico: Identifica cuál
-   materia es la fuente del conflicto y lo señala explícitamente, guiando al estudiante hacia dónde debe ampliar o cambiar sus opciones.
-   
-   Por rendimiento, el sistema muestra un máximo de 50 combinaciones de todas las posibles calculadas. Los filtros (sección siguiente) permiten reordenar
-   la variedad de resultados y poner al frente las combinaciones más relevantes para cada criterio.
-
-   1.4 Opciones Avanzadas y Filtros de los Modos
-
-   1.4.1 Opciones Avanzadas y Filtros (Modo Manual)
-   
-   En el modo automático, ña barra de herramientas es el panel de control del Modo Manual. Se ubica en el encabezado de la sección de horario y agrupa todos los      controles de gestión en un solo lugar:
-
-      Ordenar: Menú desplegable que cambia el criterio de ordenación de la tabla de horario. Las opciones son Materia, Profesor (A-Z), Grupo, Duración
-      Total y Orden Cronológico. El criterio activo se muestra en el botón para que el usuario siempre sepa cómo está visualizando su horario.
-   
-      Contador de Créditos: Es un badge que muestra el total de créditos acumulados en el horario actual. El color del badge cambia según el estado:
-      gris cuando el horario está vacío, amarillo con la leyenda "(Faltan)" cuando los créditos están por debajo del mínimo, y una variante neutra
-      cuando la carga está dentro del rango válido. Este indicador es contextual: sirve como recordatorio pasivo de que hay un requisito mínimo que cumplir.
-   
-      Deshacer / Rehacer: Dos botones de flecha que permiten revertir o repetir la última acción sobre el horario. El sistema mantiene
-      un historial de estados que se actualiza con cada cambio (agregar, eliminar, confirmar traslape). Los botones se deshabilitan automáticamente cuando
-      no hay acciones disponibles en esa dirección, evitando interacciones vacías.
-
-      Limpiar: Elimina todas las materias del horario actual con un solo clic, después de pedir confirmación implícita por el color rojo del botón.
-      No borra las actividades extracurriculares.
-
-      Descargar: Menú desplegable con cuatro opciones de exportación del horario actual: PDf, PNG, Excel (.xlsx), CSV.
-   
-   Las cuatro opciones exportan exactamente lo que el usuario ve en ese momento: si hay actividades extracurriculares registradas, también se incluyen.
-   
-      "Este es mi horario final": botón verde que el usuario presiona cuando ha terminado de armar su horario y quiere registrarlo. Al presionarlo,
-      el sistema guarda una copia del horario completo en la base de datos de analytics (de forma anónima) y muestra un modal de satisfacción. Este
-      registro es la fuente primaria de datos del proyecto: saber qué materias y profesores elige la comunidad estudiantil de manera definitiva. El botón
-      cambia de apariencia después de ser presionado para confirmar que el registro fue exitoso.
-   
-      Tabla Dinámica: Alterna entre la Vista Lista y la Vista Visual del horario.
-
-      Recolorear (ícono de paleta): Solo visible en Tabla Dinámica. Reasigna los colores de todas las materias con el algoritmo de contraste de luminancia.
-
-      Configuración visual (ícono de engranaje): Menú con tres casillas de verificación que controlan qué información se muestra dentro de cada bloque
-      en la Tabla Dinámica: Profesor, Grupo, Horario. Cada opción puede activarse o desactivarse de forma independiente.
-
-   1.4.2 Panel de Resultados y Filtros (Modo Explorador)
-
-   En el modo Automático, después de generar, el panel de resultados se activa con un contador que indica cuántas opciones válidas se encontraron. Cada resultado     se presenta como una tarjeta expandible que muestra el resumen del horario (número de días de asistencia, créditos totales, horas libres entre clases) y la        tablacompleta con materia, grupo, profesor y horario por día.
-
-      Cada tarjeta de resultado tiene tres acciones disponibles:
-
-         "Mi opción de horario": Marca esa combinación como el horario final del estudiante y la registra en el sistema del data base
-   
-         "Pasar al Modo Manual": transfiere todos los cursos de esa combinación al Modo Manual, donde el estudiante puede seguir ajustando materia por
-         materia.
-         Esta acción es el puente entre ambos modos: Explorar posibilidades con el motor automático y luego refinar a mano.
-
-         Tabla Dinámica: Es un cambio dentro de cada tarjeta activa la cuadrícula gráfica de esa combinación específica.
-
-      El panel de filtros aparece encima de los resultados una vez que se ha generado al menos una combinación. Contiene cuatro controles:
-
-         Ordenar: Reordena las combinaciones por "Menos días de asistencia", "Más créditos" o "Menos horas libres entre clases". Permite al
-         estudiante priorizar según su preferencia de carga semanal.
-
-         Turno: Filtra para mostrar solo combinaciones matutinas (todas las materias terminan antes de las 14:00) o vespertinas (todas inician después
-         de las 13:00). Las combinaciones que no cumplen el filtro se ocultan, no se eliminan.
-
-         Días libres: Es un menú desplegable con casillas de verificación para cada día de la semana (Lunes a Sábado). Al marcar un día, el sistema filtra
-         y muestra únicamente las combinaciones que no tienen clases ese día, permitiendo al estudiante proteger un día libre específico.
-   
-         Profesores: Es un menú desplegable con todos los profesores que aparecen en los resultados generados. Incluye un buscador interno para localizar
-         rápidamente a un profesor por nombre, y botones de "Seleccionar todos" y "Limpiar". Al marcar profesores específicos, el filtro muestra solo las
-         combinaciones que los incluyen.
-
-      Todos los filtros actúan de forma acumulativa y se aplican en tiempo real al cambiar cualquier control.
-
-   1.4.3 Vista Lista y Tabla Dinámica
-   
-      Ambos modos ofrecen dos representaciones del horario en construcción, accesibles mediante el switch "Tabla Dinámica" en la barra de herramientas:
-
-      Vista Lista (predeterminada): Es una tabla con columnas de Materia, Grupo, Profesor, cada día de la semana (Lunes a Sábado) con los horarios
-      correspondientes, Créditos, Observaciones y un botón de eliminación. Esta vista es compacta e informativa. Hacer clic sobre una fila abre un
-      modal de detalles que muestra el nombre completo de la materia, el nombre del profesor y las observaciones del grupo. Desde ese modal también
-      se puede eliminar la materia sin volver a la tabla. La tabla puede reordenarse en cualquier momento usando el menú desplegable de ordenación,
-      con las opciones: Materia (alfabético), Profesor (A-Z), Grupo (numérico), Duración Total y Orden Cronológico.
-
-      Tabla Dinámica: Es una cuadrícula semanal con días como columnas y horas como filas, donde cada materia ocupa bloques de color en su franja horaria
-      correspondiente. Los colores son asignados automáticamente al agregar cada materia, con un algoritmo que maximiza el contraste entre bloques
-      adyacentes para facilitar la lectura. Cada bloque muestra el nombre de la materia, el grupo, el horario y el nombre del profesor, aunque cualquiera
-      de esos datos puede ocultarse de forma individual mediante el menú de configuración (ícono de engranaje) ubicado en la barra de herramientas. Los
-      traslapes de horario se marcan con un color diferenciado y la etiqueta "TRASLAPE" visible sobre el bloque. Al activar la vista visual, aparece
-      también el botón de Recolorear, que reasigna los colores de todas las materias de forma inteligente, recalculando la luminancia para mantener el
-      contraste óptimo.
-   
-   1.5 Actividades Extracurriculares
-   
-   Ambos modos incluyen un panel de Actividades Extra, ubicado en la columna izquierda debajo del listado de materias. El panel es colapsable para
-   no ocupar espacio cuando no se necesita.
-
-   El propósito de esta función es que el estudiante pueda registrar compromisos que no son materias de la Facultad pero que sí ocupan franjas horarias
-   reales: inglés, servicio social, prácticas supervisadas externas, deportes, trabajo, entre otros. Al registrar una actividad extracurricular, el
-   sistema la trata exactamente igual que una materia en términos de detección de traslapes: si un grupo académico choca con el horario de una actividad
-   ya registrada, el conflicto se señala con la misma lógica visual que cualquier otro traslape.
+# SADA: generador de horarios
+
+Ayuda a los alumnos de la Facultad de Psicología de la UNAM a armar su horario, paso a paso o con todas las combinaciones posibles. Hecho con React, TypeScript y Vite. No está afiliado a la Facultad.
+
+## Cómo abrirlo
+
+En Windows, doble clic en `iniciar.bat`. O desde una terminal:
+
+```
+npm install
+npm run dev      # abrir en el navegador; usa la dirección que aparezca en la terminal
+npm run tipos    # revisa los tipos sin abrir la página
+npm run build    # revisa los tipos y genera la versión para publicar, en dist/
+npm test         # compara con el código original
+```
+
+`npm run dev` no se detiene por errores de tipos; `npm run build` sí.
+
+## Dónde está cada cosa
+
+```
+.github/workflows/       Actualización semanal de los programas
+public/                  Oferta de horarios (JSON)
+  programas/             Programas de servicio social y prácticas (JSON) y sus vectores
+recoleccion/             Descarga los programas de SIASSyPP y calcula sus vectores (Python)
+pruebas/                 Pruebas automáticas
+  original/              Código anterior, solo para comparar. No se publica
+src/
+  main.tsx               Arranque: carga los estilos y la aplicación
+  App.tsx                Decide qué pantalla se ve: portada, espacio de trabajo o programas
+  tipos.ts               Forma de los datos. Buen lugar para empezar a leer
+  tiposProgramas.ts      Forma de los datos de servicio social y prácticas
+  pantallas/
+    portada/             Donde se eligen semestre y modo
+    espacio/             Donde se arma el horario. Empieza por Espacio.tsx
+      seleccion/         Materias, profesores y actividades extra (los dos modos)
+      automatico/        Selecciones, opciones generadas y filtros
+      comunes/           Barra, ayuda, semana, lista y descargas
+      Manual.tsx         Horario del modo manual
+      Listo.tsx          Horario final
+    programas/           Servicio social y prácticas. Empieza por Explorador.tsx
+  componentes/           Lo que se usa en varias pantallas
+    desarrollo/          Panel de envíos simulados. Solo se ve al agregar ?envios a la dirección local
+  estilos/               Un archivo por pantalla, más base.css con lo común
+  logica/                Choques, créditos, generador, filtros y nombres. No toca la pantalla
+    programas/           Búsqueda, filtros, temas y textos de servicio social y prácticas
+  datos/                 Oferta, guardado, consentimiento, analíticas y configuración
+  ganchos/               Conectan logica/ y datos/ con las pantallas
+```
+
+## Quiero cambiar…
+
+| Qué | Dónde |
+|---|---|
+| Textos y botones de la portada | `src/pantallas/portada/Portada.tsx` |
+| Colores de los dos modos (portada, cortina y barra superior) | `src/estilos/base.css` |
+| Cortina entre la portada y los modos | `src/componentes/Cortina.tsx` y `src/estilos/cortina.css` |
+| Bloques, colores y materias del dibujo | `src/pantallas/portada/portadaDatos.ts` |
+| Aspecto de la portada | `src/estilos/portada.css` |
+| Aspecto y colores de las pantallas de trabajo | `src/estilos/espacio.css` (los colores están al inicio) |
+| Colores de los bloques de la semana | `src/logica/colores.ts` |
+| Lista de semestres | `src/datos/semestres.ts` |
+| Nombres completos de las materias | `src/logica/nombres.ts` (faltan los de 5.º a 8.º) |
+| Reglas de créditos | `src/logica/creditos.ts` |
+| Ventana de normativa | `src/componentes/Normativa.tsx` y `src/estilos/normativa.css` |
+| Aviso de privacidad (igual en todas las pantallas) | `src/componentes/AvisoPrivacidad.tsx` y `src/estilos/privacidad.css` |
+| Botón de la portada hacia servicio social y prácticas | `src/pantallas/portada/EntradaProgramas.tsx` |
+| Aspecto de servicio social y prácticas | `src/estilos/programas.css` |
+| Cómo se ordenan los resultados de una búsqueda | `src/logica/programas/puntajes.ts` (significado y palabras) y `busqueda.ts` (solo palabras) |
+| Dirección del buscador por significado | `URL_BUSCADOR` en `src/datos/config.ts` |
+| Palabras sin acento de SIASSyPP | `src/logica/programas/acentos.ts` |
+| Nombres y colores de los temas | `src/logica/programas/temas.ts` |
+| Periodo y conexión a Supabase | `src/datos/config.ts` |
+
+Si cambias el texto del aviso de privacidad, sube `VERSION_AVISO` en `src/datos/consentimiento.ts` para volver a preguntar.
+
+## Al cambiar de semestre
+
+Actualiza `public/Horarios_Todos_UNAM.json` y `PERIODO` en `src/datos/config.ts`. Con un periodo nuevo, los horarios guardados del anterior se descartan con un aviso.
+
+## Servicio social y prácticas
+
+Es un buscador de los programas de SIASSyPP. Su dirección es `#/programas`, y la de un programa es `#/programas/` más su id. No necesita semestre ni horarios, y no registra analíticas.
+
+La búsqueda funciona por significado: el Worker de `sada-buscador` convierte en vector lo que se escribe, y el navegador lo compara con los vectores de los programas. Si `URL_BUSCADOR` está vacía, faltan archivos o el Worker no responde, busca por palabras y lo dice bajo el número de resultados. "Programas parecidos" usa solo los archivos, sin el Worker.
+
+En tu computadora, el Worker solo acepta la página en el puerto 5173.
+
+Los datos se actualizan solos cada semana (ver "Actualización automática"). Son cinco archivos de la misma corrida: `programas.json`, `meta.json`, `vectores.json`, `vectores_programas.bin` y `vectores_actividades.bin`. No hay que cambiar código: la fecha que se muestra sale de `meta.json`.
+
+## Actualización automática
+
+Cada lunes a las 7:17 (hora de la Ciudad de México), GitHub Actions corre `.github/workflows/actualizar-programas.yml`:
+
+1. Descarga los programas de SIASSyPP con `recoleccion/programas/recolectar.py`, con una pausa de al menos 1 segundo entre páginas.
+2. Calcula con `vectores.py` solo los vectores de los programas cuyo texto cambió. Los demás se reutilizan.
+3. Revisa los datos con `publicar.py revisar`: al menos 500 programas, no 20 % menos que los publicados, no más de 5 % sin datos obligatorios, vectores que correspondan a cada programa y a sus actividades, y ningún correo, teléfono ni número de cuenta.
+4. Si todo está bien y algo cambió, copia los cinco archivos a `public/programas/` y hace un commit en `main`, por ejemplo: "Programas de SIASSyPP al 2027-01-04 (+3 nuevos, −1 retirados)". Si nada cambió, no hace commit.
+
+Cuando hace ese commit, llama a `.github/workflows/publicar-pagina.yml`, que construye la página con `npm run build` y la publica en GitHub Pages. Ese mismo workflow publica la página con cada push a `main`. Para que funcione, en **Settings > Pages**, en **Source**, debe estar elegido **GitHub Actions**.
+
+Si algo falla, no toca los datos publicados y abre un issue llamado "Falló la actualización de programas", con el paso y el motivo. Si el issue ya está abierto, le agrega un comentario. Cuando vuelve a funcionar, lo cierra solo. Las páginas descargadas, que traen contactos de los responsables, se borran al terminar y nunca se suben.
 
-   En el Modo Explorador, las actividades extracurriculares se consideran como restricciones en el algoritmo de generación: ninguna combinación generada
-   incluirá grupos que choquen con los horarios de las actividades registradas.
+### Poner los secretos (una sola vez)
 
-   Para registrar una actividad, el estudiante escribe su nombre, selecciona los días de la semana mediante botones de alternancia (L, M, Mi, J, V, S)
-   y elige la hora de inicio y fin con campos de tiempo. Al presionar "Agregar", la actividad queda registrada y aparece en la lista del panel con los
-   días y el nombre como referencia, junto a un botón para eliminarla.
+1. En GitHub, abre el repositorio y entra a **Settings**.
+2. En el menú de la izquierda, elige **Secrets and variables > Actions**.
+3. Presiona **New repository secret**. En **Name** escribe `SIASSYPP_CUENTA`, en **Secret** tu número de cuenta y presiona **Add secret**.
+4. Repite con `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`. Se obtienen en [dash.cloudflare.com](https://dash.cloudflare.com), en **Workers AI > Use REST API**.
 
-   1.6 Comportamiento Específico por Semestre
-   
-   El sistema adapta su comportamiento y mensajes de orientación según el semestre seleccionado, reconociendo que la lógica de inscripción varía
-   sustancialmente entre los semestres de Tronco Común y los semestres libres.
+GitHub no vuelve a mostrar un secreto: para cambiarlo, ábrelo con el lápiz y escribe el nuevo. Nunca los escribas en un archivo del repositorio ni en un issue.
 
-      2do Semestre (Tronco Común): El sistema muestra una alerta informativa que explica el concepto de grupos espejo: Grupos distintos que comparten
-      exactamente el mismo horario pero con diferente profesor. Se recomienda el Modo Manual para este semestre. La recomendación de uso es elegir un grupo
-      base y, para cualquier materia donde el profesor no sea de la preferencia del estudiante, sustituirlo por el grupo espejo correspondiente sin afectar
-      el horario ya armado.
+### Correrlo a mano y saber si falló
 
-      4to Semestre (Tronco Común): mismo esquema de grupos espejo que en segundo, con las mismas recomendaciones de uso. Se agrega una alerta especial
-      para la materia Aprendizaje y Conducta Adaptativa III (ACA III): cada grupo de teoría tiene asignados grupos de práctica específicos. El estudiante
-      debe revisar las observaciones del grupo de teoría que elija para identificar cuál grupo de práctica le corresponde y agregarlo por separado.
+1. Entra a la pestaña **Actions** y elige **Actualizar programas**.
+2. Presiona **Run workflow**. Marca **Solo probar conexión** para revisar el número de cuenta y Cloudflare sin cambiar los datos. Déjala sin marcar para una actualización completa.
+3. Una palomita verde significa que funcionó; una X roja, que falló. Al abrir la corrida ves cada paso.
 
-      6to y 8vo Semestre: no aplica la lógica de grupos espejo. El estudiante selecciona materias y profesores de forma completamente libre entre toda
-      la oferta disponible, organizada por áreas de conocimiento. Ambos modos pueden usarse sin restricciones adicionales. La materia Principios de
-      Sustentabilidad, que pertenece formalmente a 8vo semestre, también aparece disponible en la oferta de 6to.
+Si falla, aparece un issue en la pestaña **Issues** y GitHub te avisa por correo. Vuelve a correrlo a mano cuando lo arregles.
 
-      Semestre Adicional: la oferta se limita a materias de 6to y 8vo semestre. El sistema muestra una alerta con las reglas académicas vigentes:
-      solo pueden elegirse materias no cursadas previamente, con un rango de créditos obligatorio de mínimo 31 y máximo 41. Se activa además un selector
-      de sistema de pertenencia que filtra la oferta entre grupos del sistema escolarizado (grupos 6000–8000) y grupos del Sistema Universidad Abierta,
-      SUA (grupos 9000). Este filtro aplica simultáneamente tanto al listado del Modo Manual como al del Modo Explorador.
+### Si SIASSyPP cambia o rechaza a GitHub
 
-   1.7 Normativa Académica
+- **"No hubo conexión", "tardó demasiado" o códigos 403 o 429 en Recolectar programas:** puede ser una falla pasajera o que SIASSyPP bloquee las conexiones de GitHub. Si se repite dos semanas, corre la actualización desde tu computadora (abajo) y sube los cinco archivos con un commit. No intentes saltarte el bloqueo.
+- **"Más del 5 % sin datos", "llegó vacío" o un error inesperado:** probablemente SIASSyPP cambió su diseño. Hay que ajustar la lectura en `recoleccion/programas/recolectar.py`. El README de `recoleccion/` explica cómo probar el cambio.
+- **Menos de 500 o 20 % menos programas:** revisa en la página oficial si de verdad hay menos. Si es así, actualiza a mano desde tu computadora.
+- **Error en Calcular vectores:** revisa el token de Cloudflare o si se acabó el uso gratuito del día.
 
-   Al pie del espacio de trabajo se encuentra un botón "Ver Normativa Académica y Créditos" que abre un modal con las reglas de carga académica
-   vigentes en la Facultad. Este modal concentra en un solo lugar la información que los estudiantes normalmente tienen que buscar por separado:
-   rango de créditos por semestre, condiciones de recursamiento, reglas para el Semestre Adicional y normativas sobre movilidad y equivalencias. El
-   modal es de solo lectura e incluye un enlace directo a la página oficial de horarios de la Facultad para verificar la información fuente.
+Para actualizar desde tu computadora, en `recoleccion/` (necesita tu `.env`):
 
-   El pie de página también incluye un aviso permanente que recuerda que los horarios y profesores publicados en el sistema están sujetos a cambios
-   de último momento por parte de la administración, y que el proyecto no se hace responsable por discrepancias entre los datos del generador y el
-   sistema oficial al momento de la inscripción.
+```
+python programas/publicar.py preparar
+python programas/recolectar.py
+python programas/vectores.py
+python programas/publicar.py revisar
+```
 
-   1.8 Consentimiento y Participación
+### Si alguien más hereda el proyecto
 
-   La primera vez que un usuario ingresa al espacio de trabajo, aparece un banner anclado en la parte inferior de la pantalla que informa sobre la
-   recopilación de datos de uso. El banner es informativo, no es un bloqueante: el usuario puede interactuar con el sistema sin necesidad de responderlo.
+Necesita su propio número de cuenta de la UNAM y su propia cuenta de Cloudflare, con sus propios secretos en GitHub. No compartas los tuyos. GitHub apaga los workflows programados después de 60 días sin actividad en un repositorio público. Por eso, si pasan 45 días sin commits, el workflow abre un issue para recordarlo.
 
-   El banner especifica qué se recopila (semestre, materias, profesores elegidos, herramientas usadas, horario final si el usuario lo decide compartir)
-   y qué no se recopila (nombre, número de cuenta, correo, dirección IP ni ningún dato identificable). Incluye una sección expandible "Más info" que
-   detalla la naturaleza anónima de los datos y que el proyecto es de autoría estudiantil de la Facultad de Psicología UNAM.
+Los programas guardados viven en el navegador de cada alumno, aparte de sus horarios.
 
-   El usuario puede aceptar o rechazar la recopilación. Su respuesta queda registrada y el banner no vuelve a aparecer en sesiones subsecuentes desde
-   el mismo dispositivo.
+## Analíticas
+- No se envía nada hasta que el alumno acepta. Fuera de `aldriichflores-prog.github.io` los envíos son simulados. Para verlos, agrega `?envios` a la dirección (`http://localhost:5173/?envios`) y entra a un modo.
+- Cada sesión registra el evento `app_start` con `version: "react-2"`, para separar estos datos de los anteriores.
+- Diferencias con los datos anteriores: solo hay quienes aceptaron; el tiempo de generación está corregido; las actividades extra van sin nombre; las copias automáticas y de salida solo se guardan si el alumno movió algo en esa visita.
 
-   1.8 Calificación de Satisfacción
+- `remove_course` ahora también cuenta las materias eliminadas desde la ventana de detalle.
+- Las actividades extra ya no se cuentan como materias. Antes, al confirmar o transferir desde el modo automático, su nombre se enviaba dentro de la lista de materias y en las estadísticas de profesores.
+- `export_schedule` ahora incluye las descargas del modo automático (`mode: "auto"`); antes no se registraban.
+- `change_mode` con `resultados` ahora también se registra en celular.
+- Cada copia del horario incluye las actividades extra, que ahora son compartidas.
+- Ya no existe el evento `use_tool` con `recolor`.
 
-   Cuando el estudiante presiona el botón "Este es mi horario final" (en Modo Manual) o "Mi opción de horario" (en Modo Automático), el sistema
-   registra el horario y presenta inmediatamente un modal con una escala de satisfacción de 1 a 5 estrellas. La pregunta invita al usuario a calificar
-   qué tan satisfecho está con la página. Esta calificación se guarda vinculada al horario confirmado en la base de datos.
+## Diferencias con la versión anterior
 
-   La calificación es voluntaria: el modal puede cerrarse sin responder. Para los horarios donde sí se responde, la puntuación queda disponible como
-   variable en los análisis de datos del proyecto, permitiendo explorar si ciertos patrones de satisfacción de la página.
-
-3.  Base de Datos
-   
-   El proyecto SADA incluye un sistema de recopilación de datos de uso completamente anónimo, construido sobre Supabase (PostgreSQL). Este sistema
-   documenta cómo los estudiantes interactúan con el generador: qué materias y profesores exploran, qué herramientas usan, cómo navegan entre modos
-   y qué horario eligen al final.
-
-   La arquitectura es la siguiente: Cada visitante recibe un identificador único derivado de características técnicas de su navegador (fingerprint),
-   sin ningún dato personal. Ese identificador persiste entre sesiones para medir retención, pero no es trazable a ninguna persona. Cada sesión de uso
-   tiene un ciclo de vida completo: Inicia cuando el usuario entra al sistema y se cierra cuando sale, registrando la duración total.
-
-   Todas las acciones relevantes dentro del sistema generan eventos registrados: elegir semestre, cambiar de modo, buscar una materia, agregar o eliminar
-   un curso, generar combinaciones, aplicar filtros, exportar, confirmar horario final. Cada evento lleva un timestamp y los datos específicos de la
-   acción (por ejemplo, un evento de "agregar curso" incluye el nombre de la materia, el profesor, el grupo y la clave).
-
-   La tabla más valiosa del sistema es schedule_snapshots, que guarda el horario completo del usuario en dos momentos: una captura automática al
-   cerrar el sistema (estado real al salir) y una captura explícita cuando el usuario confirma su horario final. Esta dualidad permite distinguir entre
-   lo que el estudiante estaba armando y lo que finalmente eligió.
-
-   El sistema también mantiene tablas de estadísticas agregadas de profesores y materias, actualizadas en tiempo real mediante funciones de base de datos,
-   que permiten construir rankings de popularidad sin necesidad de procesar la tabla de eventos completa en cada consulta.
-
-   La seguridad de los datos está garantizada mediante Row Level Security (RLS) en todas las tablas: los usuarios anónimos solo pueden insertar datos,
-   nunca leerlos ni eliminarlos. Los análisis se realizan exclusivamente desde el panel de administración de la base de datos, al que solo tienen acceso
-   los autores del proyecto.
-
-3. Herramientas Utilizadas
-
-   El sistema está construido como una aplicación web de página única (SPA) sin frameworks de JavaScript. Las tecnologías utilizadas son:
-
-      HTML5, CSS3 y JavaScript (Vanilla): toda la lógica del generador, detección de traslapes, algoritmo de combinaciones y gestión del estado
-      se implementa en JavaScript puro sin dependencias de frameworks como React o Vue.
-
-      Bootstrap 5: sistema de grilla, componentes de UI (modales, dropdowns, badges, alertas) y utilidades de layout.
-
-      Bootstrap Icons: iconografía del sistema.
-
-      Supabase: base de datos PostgreSQL en la nube para el sistema de analytics. Las llamadas se realizan directamente mediante la API REST de
-      Supabase sin SDK, usando fetch nativo del navegador.
-
-      Canvas API: animación de partículas del landing page (particles.js).
-
-      LocalStorage: persistencia del estado del horario entre sesiones del mismo dispositivo.
-
-   Los datos de la oferta académica (materias, profesores, grupos, horarios) se cargan desde un archivo JSON estático (Horarios_Completo_UNAM.json)
-   que se actualiza manualmente al inicio de cada periodo de inscripciones a partir de la información publicada en la página oficial de la Facultad.
-
-4. Aviso y Limitaciones
-   
-   Esta herramienta es un generador. Los horarios y profesores publicados están sujetos a cambios de último momento por parte de la administración de
-   la Facultad de Psicología. El proyecto SADA hace el mejor esfuerzo por mantener la base de datos actualizada ante cualquier aviso, pero no se hace
-   responsable por discrepancias entre el generador y el sistema oficial al momento de la inscripción.
-   La inscripción formal siempre debe realizarse en los sistemas oficiales de la UNAM.
-
-Proyecto desarrollado por estudiantes de la Facultad de Psicología, UNAM. Hecho por alumnos, para alumnos.
+- La portada es nueva e incluye la elección de modo, que antes era otra página.
+- Las actividades extra son las mismas en los dos modos. "Vaciar mi horario" también las quita, y se puede deshacer.
+- Pasar una opción a manual ya no pide confirmación: se puede deshacer.
+- Los colores ya no incluyen rojo, que solo significa traslape. Los horarios guardados con la paleta anterior se recolorean solos.
+- En semestre adicional la meta es de 31 a 41 créditos, como dice su aviso (antes la barra usaba 37 a 41).
+- PDF y PNG salen de una hoja aparte, igual en celular y computadora.
+- La encuesta está en la pantalla final y se responde una vez por horario.
+- Se quitaron: reasignar colores, elegir qué mostrar en cada bloque y ordenar la lista (va por día y hora).

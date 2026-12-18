@@ -1,0 +1,13 @@
+{
+  "fechaConsulta": "2026-12-17",
+  "total": 958,
+  "totalPorTipo": {
+    "ss": 653,
+    "pp": 305
+  },
+  "anio": 2026,
+  "fuente": {
+    "nombre": "SIASSyPP, DGOAE, UNAM",
+    "url": "https://siassypp.unam.mx/consulta"
+  }
+}

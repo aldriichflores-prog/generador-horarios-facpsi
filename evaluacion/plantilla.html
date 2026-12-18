@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calificar búsquedas de SADA</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eaf0ff; color: #040e2e; font: 16px/1.5 'Segoe UI', sans-serif; }
+      main { max-width: 780px; margin: 0 auto; padding: 24px 20px 130px; }
+      h1 { margin: 0; font-size: 26px; line-height: 1.25; }
+      h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+      h3 { margin: 18px 0 4px; font-size: 15px; }
+      p { margin: 6px 0; }
+      .suave { color: #4a5468; }
+      .tarjeta { margin-top: 16px; padding: 20px 24px; border-radius: 14px; background: #fff; }
+      ul { margin: 0; padding-left: 20px; }
+      li { margin-bottom: 4px; }
+      progress { width: 100%; height: 8px; accent-color: #002b7a; }
+      .pie { position: fixed; inset: auto 0 0; border-top: 3px solid #f2be3a; background: #040e2e; color: #fff; }
+      .pie > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; max-width: 780px; margin: 0 auto; padding: 12px 20px; }
+      .pie p { flex: 1 1 260px; font-weight: 600; }
+      button { min-height: 44px; padding: 0 22px; border: 2px solid #8a98bf; border-radius: 10px; background: #fff; color: #040e2e; font: inherit; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: .4; cursor: default; }
+      button.principal { border-color: #f2be3a; background: #f2be3a; }
+      button[aria-pressed='true'] { border-color: #f2be3a; background: #f2be3a; }
+      :is(button, input):focus-visible { outline: 3px solid #6fb1ff; outline-offset: 2px; }
+      input { width: 100%; min-height: 44px; margin: 6px 0 14px; padding: 0 12px; border: 2px solid #8a98bf; border-radius: 10px; font: inherit; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form id="inicio" class="tarjeta">
+        <h1>Calificar búsquedas de SADA</h1>
+        <p>Verás una búsqueda y un programa a la vez. Decide si ese programa le sirve a quien la escribió.</p>
+        <p class="suave">Tu avance se guarda en este navegador. Para continuar otro día, escribe el mismo nombre.</p>
+        <label for="nombre">Tu nombre o iniciales</label>
+        <input id="nombre" maxlength="30" autocomplete="off" required />
+        <button class="principal">Empezar</button>
+      </form>
+
+      <section id="pregunta" hidden>
+        <p class="suave" id="avance"></p>
+        <progress id="barra"></progress>
+        <p class="suave">Un estudiante escribe:</p>
+        <h1 id="busqueda"></h1>
+        <article class="tarjeta" id="programa" aria-live="polite">
+          <h2 id="titulo"></h2>
+          <p class="suave" id="dependencia"></p>
+          <h3>Objetivo</h3>
+          <p id="objetivo"></p>
+          <h3>Actividades</h3>
+          <ul id="actividades"></ul>
+        </article>
+      </section>
+
+      <section id="final" class="tarjeta" hidden>
+        <h1>Terminaste. Gracias.</h1>
+        <p>Descarga tus respuestas y mueve el archivo a la carpeta <b>evaluacion</b>.</p>
+        <p>
+          <button class="principal" id="descargar" type="button">Descargar respuestas</button>
+          <button id="revisar" type="button">Regresar</button>
+        </p>
+      </section>
+      <p id="error" role="alert"></p>
+    </main>
+
+    <div class="pie" id="pie" hidden>
+      <div>
+        <p>Si un estudiante escribe esto, ¿este programa le sirve?</p>
+        <button id="si" type="button">Sí (1)</button>
+        <button id="no" type="button">No (2)</button>
+        <button id="regresar" type="button">Regresar</button>
+      </div>
+    </div>
+
+    <script type="application/json" id="datos">"DATOS"</script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const preguntas = JSON.parse($('datos').textContent).flatMap(({ busqueda, programas }) =>
+        programas.map((programa) => ({ busqueda, programa, llave: JSON.stringify([busqueda, programa.grupo]) })),
+      );
+      let evaluador = '';
+      let respuestas = {}; // llave: true (sirve) o false
+      let actual = 0;
+
+      const clave = () => `sada_evaluacion_${evaluador}`;
+      const respondida = (p) => Object.hasOwn(respuestas, p.llave);
+      const faltan = () => preguntas.filter((p) => !respondida(p)).length;
+
+      function guardar() {
+        try {
+          localStorage.setItem(clave(), JSON.stringify(respuestas));
+          $('error').textContent = '';
+        } catch {
+          $('error').textContent = 'Este navegador no guarda tu avance. No cierres la página hasta descargar tus respuestas.';
+        }
+      }
+
+      /** La siguiente sin responder a partir de una posición; si no quedan adelante, la primera que falte. */
+      function siguiente(desde) {
+        const adelante = preguntas.findIndex((p, i) => i >= desde && !respondida(p));
+        return adelante >= 0 ? adelante : preguntas.findIndex((p) => !respondida(p));
+      }
+
+      function mostrar(posicion) {
+        const termino = posicion < 0;
+        $('inicio').hidden = true;
+        $('pregunta').hidden = termino;
+        $('pie').hidden = termino;
+        $('final').hidden = !termino;
+        scrollTo(0, 0);
+        if (termino) return;
+        actual = posicion;
+        const { busqueda, programa, llave } = preguntas[actual];
+        const n = faltan();
+        $('avance').textContent = `Programa ${actual + 1} de ${preguntas.length}. ${n === 1 ? 'Falta 1' : `Faltan ${n}`} por calificar.`;
+        $('barra').max = preguntas.length;
+        $('barra').value = preguntas.length - n;
+        $('busqueda').textContent = `“${busqueda}”`;
+        $('titulo').textContent = programa.nombre;
+        $('dependencia').textContent = programa.dependencia;
+        $('objetivo').textContent = programa.objetivo;
+        $('actividades').replaceChildren(
+          ...programa.actividades.map((texto) => Object.assign(document.createElement('li'), { textContent: texto })),
+        );
+        $('si').setAttribute('aria-pressed', respuestas[llave] === true);
+        $('no').setAttribute('aria-pressed', respuestas[llave] === false);
+        $('regresar').disabled = actual === 0;
+      }
+
+      function responder(sirve) {
+        respuestas[preguntas[actual].llave] = sirve;
+        guardar();
+        mostrar(siguiente(actual + 1));
+      }
+
+      $('inicio').addEventListener('submit', (e) => {
+        e.preventDefault();
+        // Solo letras, números y guiones: también es el nombre del archivo.
+        evaluador = $('nombre').value.trim().toUpperCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+        if (!evaluador) return;
+        try {
+          respuestas = JSON.parse(localStorage.getItem(clave()) ?? '{}');
+        } catch {
+          respuestas = {};
+        }
+        guardar();
+        document.activeElement.blur();
+        mostrar(siguiente(0));
+      });
+      $('si').addEventListener('click', () => responder(true));
+      $('no').addEventListener('click', () => responder(false));
+      $('regresar').addEventListener('click', () => mostrar(actual - 1));
+      $('revisar').addEventListener('click', () => mostrar(preguntas.length - 1));
+      document.addEventListener('keydown', (e) => {
+        if ($('pie').hidden || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key === '1') responder(true);
+        if (e.key === '2') responder(false);
+      });
+      $('descargar').addEventListener('click', () => {
+        const contenido = {
+          evaluador,
+          fecha: new Date().toISOString(),
+          respuestas: preguntas.map((p) => ({ busqueda: p.busqueda, grupo: p.programa.grupo, sirve: respuestas[p.llave] })),
+        };
+        const enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(new Blob([JSON.stringify(contenido, null, 1)], { type: 'application/json' }));
+        enlace.download = `respuestas-${evaluador}.json`;
+        enlace.click();
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+      });
+    </script>
+  </body>
+</html>
